@@ -33,4 +33,13 @@
       <Filter>Shader</Filter>
     </ClInclude>
   </ItemGroup>
+  <ItemGroup>
+    <None Include="Shaders\VertexShaderStart.glsl" />
+    <None Include="Shaders\FragmentShaderStart.glsl" />
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="Textures\Cube.bmp">
+      <Filter>Resource Files</Filter>
+    </Image>
+  </ItemGroup>
 </Project>

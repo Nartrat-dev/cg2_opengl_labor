@@ -148,6 +148,13 @@
     <ClInclude Include="LadeObj.h" />
     <ClInclude Include="LadeShader.h" />
   </ItemGroup>
+  <ItemGroup>
+    <None Include="Shaders\FragmentShaderStart.glsl" />
+    <None Include="Shaders\VertexShaderStart.glsl" />
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="Textures\Cube.bmp" />
+  </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>
