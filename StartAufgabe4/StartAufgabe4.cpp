@@ -7,8 +7,9 @@
 
 #include <linmath.h>
 
-#include "LadeBMP.h"	// Funktion zum Laden von BMP-Bildern
 #include "LadeShader.h"	// Funktionen zum Laden der Shader
+#include "LadeBMP.h"	// Funktion zum Laden von BMP-Bildern
+
 
 #define PI 3.1415926535897932384626433832795
 
@@ -159,10 +160,16 @@ int main()
 	};
 
 	// UV-Koordinaten für Texturen
+	/*
 	vec2 uv0 = { 0.0f, 0.0f };
 	vec2 uv1 = { 1.0f, 0.0f }; 
 	vec2 uv2 = { 1.0f, 1.0f };
 	vec2 uv3 = { 0.0f, 1.0f };
+	*/
+	vec2 uv0 = { 0.50f, 0.25f };
+	vec2 uv1 = { 0.75f, 0.25f };
+	vec2 uv2 = { 0.75f, 0.50f };
+	vec2 uv3 = { 0.50f, 0.50f };
 
 	//verkleinere Würfelkoordinaten
 	for (int i = 0; i < 8; i++)
@@ -183,61 +190,64 @@ int main()
 
 	/* Vertices Festlegen */
 
-	//rechte Seite des Würfels - "1"
-	vertices[0] = myVertexType(cubeEdges[2], normalRight, uv0);
-	vertices[1] = myVertexType(cubeEdges[1], normalRight, uv1);
-	vertices[2] = myVertexType(cubeEdges[0], normalRight, uv2);
+	// Rechte Seite (+X) -> rote 5
+	vertices[0] = myVertexType(cubeEdges[2], normalRight, vec2{ 0.50f, 0.25f });
+	vertices[1] = myVertexType(cubeEdges[1], normalRight, vec2{ 0.75f, 0.25f });
+	vertices[2] = myVertexType(cubeEdges[0], normalRight, vec2{ 0.75f, 0.50f });
 
-	vertices[3] = myVertexType(cubeEdges[0], normalRight, uv3);
-	vertices[4] = myVertexType(cubeEdges[3], normalRight, uv1);
-	vertices[5] = myVertexType(cubeEdges[2], normalRight, uv0);
+	vertices[3] = myVertexType(cubeEdges[0], normalRight, vec2{ 0.75f, 0.50f });
+	vertices[4] = myVertexType(cubeEdges[3], normalRight, vec2{ 0.50f, 0.50f });
+	vertices[5] = myVertexType(cubeEdges[2], normalRight, vec2{ 0.50f, 0.25f });
 
-	//linke Seite des Würfels
-	vertices[6] = myVertexType(cubeEdges[4], normalLeft, uv0);
-	vertices[7] = myVertexType(cubeEdges[5], normalLeft, uv1);
-	vertices[8] = myVertexType(cubeEdges[6], normalLeft, uv2);
 
-	vertices[9] = myVertexType(cubeEdges[6], normalLeft, uv2);
-	vertices[10] = myVertexType(cubeEdges[7], normalLeft, uv1);
-	vertices[11] = myVertexType(cubeEdges[4], normalLeft, uv0);
+	// Linke Seite (-X) -> grüne 2
+	vertices[6] = myVertexType(cubeEdges[4], normalLeft, vec2{ 0.00f, 0.25f });
+	vertices[7] = myVertexType(cubeEdges[5], normalLeft, vec2{ 0.25f, 0.25f });
+	vertices[8] = myVertexType(cubeEdges[6], normalLeft, vec2{ 0.25f, 0.50f });
 
-	//obere Seite des Würfels
+	vertices[9] = myVertexType(cubeEdges[6], normalLeft, vec2{ 0.25f, 0.50f });
+	vertices[10] = myVertexType(cubeEdges[7], normalLeft, vec2{ 0.00f, 0.50f });
+	vertices[11] = myVertexType(cubeEdges[4], normalLeft, vec2{ 0.00f, 0.25f });
 
-	vertices[12] = myVertexType(cubeEdges[0], normalTop, uv0);
-	vertices[13] = myVertexType(cubeEdges[1], normalTop, uv1);
-	vertices[14] = myVertexType(cubeEdges[7], normalTop, uv2);
 
-	vertices[15] = myVertexType(cubeEdges[0], normalTop, uv2);
-	vertices[16] = myVertexType(cubeEdges[4], normalTop, uv1);
-	vertices[17] = myVertexType(cubeEdges[7], normalTop, uv0);
+	// Obere Seite (+Y) -> cyan 6
+	vertices[12] = myVertexType(cubeEdges[0], normalTop, vec2{ 0.25f, 0.75f });
+	vertices[13] = myVertexType(cubeEdges[1], normalTop, vec2{ 0.50f, 0.75f });
+	vertices[14] = myVertexType(cubeEdges[7], normalTop, vec2{ 0.50f, 1.00f });
 
-	//untere Seite des Würfels
-	vertices[18] = myVertexType(cubeEdges[2], normalBottom, uv0);
-	vertices[19] = myVertexType(cubeEdges[3], normalBottom, uv1);
-	vertices[20] = myVertexType(cubeEdges[5], normalBottom, uv2);
+	vertices[15] = myVertexType(cubeEdges[0], normalTop, vec2{ 0.25f, 0.75f });
+	vertices[16] = myVertexType(cubeEdges[4], normalTop, vec2{ 0.25f, 1.00f });
+	vertices[17] = myVertexType(cubeEdges[7], normalTop, vec2{ 0.50f, 1.00f });
 
-	vertices[21] = myVertexType(cubeEdges[2], normalBottom, uv2);
-	vertices[22] = myVertexType(cubeEdges[5], normalBottom, uv1);
-	vertices[23] = myVertexType(cubeEdges[6], normalBottom, uv0);
 
-	//vordere Seite des Würfels
-	vertices[24] = myVertexType(cubeEdges[0], normalFront, uv0);
-	vertices[25] = myVertexType(cubeEdges[3], normalFront, uv1);
-	vertices[26] = myVertexType(cubeEdges[4], normalFront, uv2);
+	// Untere Seite (-Y) -> orange 3
+	vertices[18] = myVertexType(cubeEdges[2], normalBottom, vec2{ 0.25f, 0.00f });
+	vertices[19] = myVertexType(cubeEdges[3], normalBottom, vec2{ 0.50f, 0.00f });
+	vertices[20] = myVertexType(cubeEdges[5], normalBottom, vec2{ 0.50f, 0.25f });
 
-	vertices[27] = myVertexType(cubeEdges[3], normalFront, uv2);
-	vertices[28] = myVertexType(cubeEdges[5], normalFront, uv3);
-	vertices[29] = myVertexType(cubeEdges[4], normalFront, uv0);
+	vertices[21] = myVertexType(cubeEdges[2], normalBottom, vec2{ 0.25f, 0.00f });
+	vertices[22] = myVertexType(cubeEdges[5], normalBottom, vec2{ 0.50f, 0.25f });
+	vertices[23] = myVertexType(cubeEdges[6], normalBottom, vec2{ 0.25f, 0.25f });
 
-	//hintere Seite des Würfels
-	vertices[30] = myVertexType(cubeEdges[1], normalBack, uv0);
-	vertices[31] = myVertexType(cubeEdges[2], normalBack, uv1);
-	vertices[32] = myVertexType(cubeEdges[6], normalBack, uv2);
 
-	vertices[33] = myVertexType(cubeEdges[1], normalBack, uv2);
-	vertices[34] = myVertexType(cubeEdges[6], normalBack, uv3);
-	vertices[35] = myVertexType(cubeEdges[7], normalBack, uv0);
+	// Vordere Seite (+Z) -> magenta 1
+	vertices[24] = myVertexType(cubeEdges[0], normalFront, vec2{ 0.25f, 0.25f });
+	vertices[25] = myVertexType(cubeEdges[3], normalFront, vec2{ 0.50f, 0.25f });
+	vertices[26] = myVertexType(cubeEdges[4], normalFront, vec2{ 0.25f, 0.50f });
 
+	vertices[27] = myVertexType(cubeEdges[3], normalFront, vec2{ 0.50f, 0.25f });
+	vertices[28] = myVertexType(cubeEdges[5], normalFront, vec2{ 0.50f, 0.50f });
+	vertices[29] = myVertexType(cubeEdges[4], normalFront, vec2{ 0.25f, 0.50f });
+
+
+	// Hintere Seite (-Z) -> lila 4
+	vertices[30] = myVertexType(cubeEdges[1], normalBack, vec2{ 0.25f, 0.50f });
+	vertices[31] = myVertexType(cubeEdges[2], normalBack, vec2{ 0.50f, 0.50f });
+	vertices[32] = myVertexType(cubeEdges[6], normalBack, vec2{ 0.50f, 0.75f });
+
+	vertices[33] = myVertexType(cubeEdges[1], normalBack, vec2{ 0.25f, 0.50f });
+	vertices[34] = myVertexType(cubeEdges[6], normalBack, vec2{ 0.50f, 0.75f });
+	vertices[35] = myVertexType(cubeEdges[7], normalBack, vec2{ 0.25f, 0.75f });
 
 
 	//--------------------------------------------------------------
@@ -344,7 +354,7 @@ int main()
 
 
 	//--------------------------------------------------------------
-	// Textur auf Grafikkarte Laden
+	// Würfel-Textur auf Grafikkarte Laden
 	//--------------------------------------------------------------
 
 	// Bilddatei laden (in Arbeitspeicher)
@@ -433,4 +443,3 @@ int main()
 	//--------------------------------------------------------------
 	//--------------------------------------------------------------
 }
-
