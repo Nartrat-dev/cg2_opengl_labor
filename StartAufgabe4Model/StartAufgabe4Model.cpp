@@ -144,7 +144,7 @@ int main()
 	const char* textureFilePlane = "Textures/Plane.bmp";
 
 	// Vertices aus Objektdatei in Vertices-Array speichern
-	myVertexType* vertices = loadModel(modelFilePlane, &numOfVertices);
+	myVertexType* vertices = loadModel(modelFileBear, &numOfVertices);
 
 	// Überprüfen, ob Laden erfolgreich
 	if (vertices == nullptr || numOfVertices <= 0) {exit(EXIT_FAILURE);}
@@ -261,7 +261,7 @@ int main()
 
 	// Bilddatei laden (in Arbeitspeicher)
 	int width, height;
-	unsigned char* pictureData = loadBMP24(textureFilePlane, &width, &height);
+	unsigned char* pictureData = loadBMP24(textureFileBear, &width, &height);
 
 	if (pictureData == nullptr) { exit(EXIT_FAILURE); }
 

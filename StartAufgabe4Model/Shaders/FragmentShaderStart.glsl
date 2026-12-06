@@ -59,11 +59,12 @@ void main()
 
     vec3 finalColor = texColor.rgb;
 
-    float sparkle = random(floor(uvForFragmentShader * 1000.0)
-    //* vec2(floor(time * 10.0f))
+    float timeStep = mod(floor(time * 10.0), 1000.0);
+    float sparkle = random(floor(uvForFragmentShader * 1000.0) 
+    //+ vec2(timeStep, timeStep * 1.37)
     );
 
-    if (sparkle > 0.998) {finalColor += vec3(1.0f); }
+    if (sparkle > 0.999) {finalColor += vec3(1.0f); }
 
     colorOfMyChoice = vec4(finalColor * lighting, texColor.a);        // Multipliziere RGB-Werte mit Beleuchtung, Ergebnis: vec4(R,G,B,A)
 }
