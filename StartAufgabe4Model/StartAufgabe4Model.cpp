@@ -212,6 +212,11 @@ int main()
 		sizeof(myVertexType), (void*)(sizeof(float) * 6));
 
 
+	// Zeit übergeben
+	GLint timeLocation = glGetUniformLocation(complete_shader_program, "time");
+
+
+
 	//--------------------------------------------------------------
 	// Textur auf Grafikkarte Laden
 	//--------------------------------------------------------------
@@ -279,7 +284,7 @@ int main()
 		mat4x4_identity(m);//Über die Linmath.h wird eine 4x4 Einheitsmatrix erzeugt
 		mat4x4_rotate_Z(m, m, (float)glfwGetTime());//Auf die Matrix m wird eine Rotation um Z aufmultipliziert
 		mat4x4_rotate_Y(m, m, 10 * 2 * PI / 360/*(float)glfwGetTime() / 100*/);//Auf die Matrix m wird eine Rotation um Y aufmultipliziert
-		mat4x4_rotate_Y(m, m, 2 * PI * 10 / 360 * sin((float)glfwGetTime()));
+		mat4x4_rotate_Z(m, m, 2 * PI * 10 / 360 * sin((float)glfwGetTime()));
 		mat4x4_rotate_X(m, m, 2 * PI * 10 / 360 * sin((float)glfwGetTime()));
 		glUniformMatrix4fv(matrix_access, 1, GL_FALSE, (const GLfloat*)m);// Die Matrix wird in das Shader-Programm übertragen
 
@@ -289,6 +294,8 @@ int main()
 		glUniform1f(shininess, shinFac);// Der Shininess-Faktor wird in das Shader-Programm übertragen
 
 		glUniform3f(light_pos, 0.0, 0.0, 1.0); // Position der Lichtquelle
+
+		glUniform1f(timeLocation,(float)glfwGetTime()); // Aktuelle Zeit einholen
 
 		glDrawArrays(GL_TRIANGLES, 0, numOfVertices);// Nummer der Vertices vom Model werden gezeichnet
 

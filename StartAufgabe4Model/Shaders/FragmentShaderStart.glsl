@@ -7,6 +7,15 @@ struct LightParameters {
     float shininess;
 };
 
+// Zufallsfunktion (Pseudozufall)
+// Nimmt zweidimensionale Position entgegen, erzeugt Zahlenwert aus Skalarprodukt
+// Sinus verändert Wert nichtlinear, Multiplikation mit großer Zahl verursacht variierende Werte
+// fract begrenzt Ergebnis aus 0-1
+float random(vec2 uv)
+{
+    return fract(sin(dot(uv.xy, vec2(12.9898, 78.233))) * 43758.5453);
+}
+
 // in
 in vec3 colorForFragmentShader;
 in vec3 normalVectorForFragmentShader;
@@ -16,6 +25,7 @@ in vec2 uvForFragmentShader;
 uniform LightParameters params;
 uniform vec3 lightPos;                  // Position der Lichtquelle
 uniform sampler2D myTextureSampler;     // Sampler = Variable, mit auf eine zweidimensional Textur zugegriffen werden kann
+uniform float time;                     // Zeitkomponente
 
 // Position der Kamera
 const vec3 cameraPos = vec3(0.0, 0.0, 1.0);
@@ -46,5 +56,12 @@ void main()
 
     // Farbe
     vec4 texColor = texture(myTextureSampler, uvForFragmentShader);     // liest Farbe an der jeweiligen UV-Koordinate aus
-    colorOfMyChoice = vec4(texColor.rgb * lighting, texColor.a);        // Multipliziere RGB-Werte mit Beleuchtung, Ergebnis: vec4(R,G,B,A)
+
+    vec3 finalColor = texColor.rgb;
+
+    float sparkle = random(floor(uvForFragmentShader * 500.0) * vec2(floor(time * 10.0f)));
+
+    if (sparkle > 0.998) {finalColor += vec3(1.0); }
+
+    colorOfMyChoice = vec4(finalColor * lighting, texColor.a);        // Multipliziere RGB-Werte mit Beleuchtung, Ergebnis: vec4(R,G,B,A)
 }
