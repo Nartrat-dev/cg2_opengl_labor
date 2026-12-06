@@ -97,19 +97,23 @@ int main()
 	//--------------------------------------------------------------
 
 	int numOfVertices = 0;
+	float zoom = 1.0f;
+
+	const char* modelFileBear = "Objects/Bear.obj";
+	const char* modelFilePlane = "Objects/Plane.obj";
+
+	const char* textureFileBear = "Textures/Bear.bmp";
+	const char* textureFilePlane = "Textures/Plane.bmp";
 
 	// Vertices aus Objektdatei in Vertices-Array speichern
-	myVertexType* vertices = loadModel("Objects/Bear.obj", &numOfVertices);
+	myVertexType* vertices = loadModel(modelFileBear, &numOfVertices);
 
 	// Überprüfen, ob Laden erfolgreich
-	if (vertices == nullptr || numOfVertices <= 0)
-	{
-		printf("Modell konnte nicht geladen werden!\n");
-		exit(EXIT_FAILURE);
-	}
+	if (vertices == nullptr || numOfVertices <= 0) {exit(EXIT_FAILURE);}
 
 	// Verkleinern der Positions-Koordinaten
-	float zoom = 0.04f;
+	zoom = 0.04f;		// Bear
+	// zoom = 0.17f;	// Plane
 
 	for (int i = 0; i < numOfVertices; i++)
 	{
@@ -120,30 +124,6 @@ int main()
 
 
 
-
-	// UV-Koordinaten für Texturen
-	/*
-	vec2 uv0 = { 0.0f, 0.0f };
-	vec2 uv1 = { 1.0f, 0.0f };
-	vec2 uv2 = { 1.0f, 1.0f };
-	vec2 uv3 = { 0.0f, 1.0f };
-	*/
-	vec2 uv0 = { 0.50f, 0.25f };
-	vec2 uv1 = { 0.75f, 0.25f };
-	vec2 uv2 = { 0.75f, 0.50f };
-	vec2 uv3 = { 0.50f, 0.50f };
-
-
-
-	// Normalenvektoren
-	vec3 normalRight = { 1.0f, 0.0f, 0.0f };
-	vec3 normalLeft = { -1.0f, 0.0f, 0.0f };
-	vec3 normalTop = { 0.0f, 1.0f, 0.0f };
-	vec3 normalBottom = { 0.0f, -1.0f, 0.0f };
-	vec3 normalFront = { 0.0f, 0.0f, 1.0f };
-	vec3 normalBack = { 0.0f, 0.0f, -1.0f };
-
-
 	//--------------------------------------------------------------
 	// Programm initalisieren
 	//--------------------------------------------------------------
@@ -151,7 +131,7 @@ int main()
 	// Attributvariablen
 	GLFWwindow* window;
 	GLuint vertex_buffer, vertex_shader, fragment_shader, complete_shader_program;
-	GLint  matrix_access, position_access, color_access;
+	GLint  matrix_access, position_access;
 
 	GLint ambient, diffuse, specular, shininess;	//Uniforme Positionen für den Zugriff während des Renderns
 	GLint light_pos;								//Uniforme Position für die Lichtquelle
@@ -161,7 +141,7 @@ int main()
 	if (!glfwInit())//GLFW initialisieren
 		exit(EXIT_FAILURE);
 
-	window = glfwCreateWindow(1280, 1024, "Happy Cube", NULL, NULL);//Fenster mit 1280x1024 Pixel erstellen
+	window = glfwCreateWindow(1280, 1024, "Texture and Model", NULL, NULL);//Fenster mit 1280x1024 Pixel erstellen
 	if (!window)
 	{
 		glfwTerminate();
@@ -206,14 +186,9 @@ int main()
 	shininess = glGetUniformLocation(complete_shader_program, "params.shininess");
 	light_pos = glGetUniformLocation(complete_shader_program, "lightPos");
 
-	//Zugriff auf Position und Farbe innerhalb des Vertex-Buffers
+	// Attribut Positionen
 	position_access = glGetAttribLocation(complete_shader_program, "position");
-	color_access = glGetAttribLocation(complete_shader_program, "color");
-
-	//Zugriff auf Normalenvektor innerhalb des Vertex-Buffers
 	normal_access = glGetAttribLocation(complete_shader_program, "normal");
-
-	// UV Position im Sahder ermitteln
 	uv_access = glGetAttribLocation(complete_shader_program, "uv");
 
 	//Aufbau und Übermittlung des Vertex-Buffers
@@ -221,41 +196,31 @@ int main()
 	glBindBuffer(GL_ARRAY_BUFFER, vertex_buffer);
 	glBufferData(GL_ARRAY_BUFFER, numOfVertices * sizeof(myVertexType), vertices, GL_STATIC_DRAW);	// 
 
-	//Die Daten für Position und Farbe werden dem Shader mitgeteilt
+	// Position
 	glEnableVertexAttribArray(position_access);
 	glVertexAttribPointer(position_access, 3, GL_FLOAT, GL_FALSE,
 		sizeof(myVertexType), (void*)0);
 
-	glEnableVertexAttribArray(color_access);
-	glVertexAttribPointer(color_access, 3, GL_FLOAT, GL_FALSE,
-		sizeof(myVertexType), (void*)(sizeof(float) * 3));
-
+	// Normalenvektoren
 	glEnableVertexAttribArray(normal_access);
 	glVertexAttribPointer(normal_access, 3, GL_FLOAT, GL_FALSE,
-		sizeof(myVertexType), (void*)(sizeof(float) * 6));
+		sizeof(myVertexType), (void*)(sizeof(float) * 3));
 
 	// UV-Koordinaten
 	glEnableVertexAttribArray(uv_access);
 	glVertexAttribPointer(uv_access, 2, GL_FLOAT, GL_FALSE,
-		sizeof(myVertexType), (void*)(sizeof(float) * 9)); // 9, da neun andere Float-Werte vor UV-Koordinaten kommen (x,y,z,r,g,b,nx,ny,nz)
-
-
-	//Z-Achse positiv defineren
-	glClearDepth(0);
-	glDepthFunc(GL_GREATER);//größere Z-Werte überschreiben kleinere
-	glEnable(GL_DEPTH_TEST);//Verdeckung der Dreiecke untereinander aktivieren
-
+		sizeof(myVertexType), (void*)(sizeof(float) * 6));
 
 
 	//--------------------------------------------------------------
-	// Bär-Textur auf Grafikkarte Laden
+	// Textur auf Grafikkarte Laden
 	//--------------------------------------------------------------
 
 	// Bilddatei laden (in Arbeitspeicher)
 	int width, height;
-	unsigned char* pictureData = loadBMP24("Textures/Bear.bmp", &width, &height);
+	unsigned char* pictureData = loadBMP24(textureFileBear, &width, &height);
 
-	if (pictureData == nullptr) { printf("Textur konnte nicht geladen werden!"); exit(EXIT_FAILURE); }
+	if (pictureData == nullptr) { exit(EXIT_FAILURE); }
 
 	// Texturobjekt erzeugen
 	GLuint texture;
@@ -269,7 +234,7 @@ int main()
 	glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, width, height, 0, GL_BGR, GL_UNSIGNED_BYTE, pictureData);
 
 	// Texturdaten im RAM freigeben
-	delete[] pictureData;
+	free(pictureData);
 
 	// Mipmaps erzeugen und Texturparameter ergänzen
 	glGenerateMipmap(GL_TEXTURE_2D);		// Mipmap = verkleinerte Version der ursprünglichen Textur
@@ -291,6 +256,13 @@ int main()
 	glUniform1i(TextureID, 0); // 0, weil zuvor Textureinheit GL_TEXTURE0 aktiviert
 
 
+
+	//--------------------------------------------------------------
+
+	//Z-Achse positiv defineren
+	glClearDepth(0);
+	glDepthFunc(GL_GREATER);//größere Z-Werte überschreiben kleinere
+	glEnable(GL_DEPTH_TEST);//Verdeckung der Dreiecke untereinander aktivieren
 
 	//--------------------------------------------------------------
 	// Rendering Hauptschleife

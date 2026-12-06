@@ -155,9 +155,15 @@
   <ItemGroup>
     <Image Include="Textures\Bear.bmp" />
     <Image Include="Textures\Cube.bmp" />
+    <Image Include="Textures\Plane.bmp" />
   </ItemGroup>
   <ItemGroup>
-    <Object Include="Objects\Bear.obj" />
+    <Object Include="Objects\Bear.obj">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
+    </Object>
+    <Object Include="Objects\Plane.obj">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
+    </Object>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
