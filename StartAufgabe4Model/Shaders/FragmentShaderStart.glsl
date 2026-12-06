@@ -10,7 +10,7 @@ struct LightParameters {
 // Zufallsfunktion (Pseudozufall)
 // Nimmt zweidimensionale Position entgegen, erzeugt Zahlenwert aus Skalarprodukt
 // Sinus verändert Wert nichtlinear, Multiplikation mit großer Zahl verursacht variierende Werte
-// fract begrenzt Ergebnis aus 0-1
+// fract begrenzt Ergebnis auf 0-1
 float random(vec2 uv)
 {
     return fract(sin(dot(uv.xy, vec2(12.9898, 78.233))) * 43758.5453);
@@ -59,9 +59,11 @@ void main()
 
     vec3 finalColor = texColor.rgb;
 
-    float sparkle = random(floor(uvForFragmentShader * 500.0) * vec2(floor(time * 10.0f)));
+    float sparkle = random(floor(uvForFragmentShader * 1000.0)
+    //* vec2(floor(time * 10.0f))
+    );
 
-    if (sparkle > 0.998) {finalColor += vec3(1.0); }
+    if (sparkle > 0.998) {finalColor += vec3(1.0f); }
 
     colorOfMyChoice = vec4(finalColor * lighting, texColor.a);        // Multipliziere RGB-Werte mit Beleuchtung, Ergebnis: vec4(R,G,B,A)
 }

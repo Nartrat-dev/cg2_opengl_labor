@@ -14,21 +14,32 @@
 
 #define PI 3.1415926535897932384626433832795
 
-
 //--------------------------------------------------------------
+// Globale Variablen 
+//--------------------------------------------------------------
+
 // Licht vorbereiten
-//--------------------------------------------------------------
-
 float ambfac = 0.2f;
 float diffFac = 0.2f;
 float specFac = 0.6f;
 float shinFac = 16.0f;
 
-//Key-Callback
+// Rotationswinkel 
+float rotationX = 0.0f;
+float rotationY = 0.0f;
+float rotationZ = 0.0f;
+
+
+
+//--------------------------------------------------------------
+// Key Callback zur Laufzeitkonfiguration 
+//--------------------------------------------------------------
 void key_callback(GLFWwindow* window, int key, int scancode, int action, int mods)
 {
 	if (action != 0)//nur beim Hinunterdrücken einer Taste
 	{
+		/* ------ Lichtsteuerung ------ */
+
 		// Ambienter Faktor
 		if (key == GLFW_KEY_A)//Wenn diese Taste "A" war
 		{
@@ -81,6 +92,33 @@ void key_callback(GLFWwindow* window, int key, int scancode, int action, int mod
 
 			fprintf(stdout, "Shininess Factor: %f\n", shinFac);
 		}
+
+
+
+		/* ------ Rotationssteuerung ------ */
+		const float rotationStep = 5.0f * PI / 180.0f;			// Umrechnung von Grad in Radiant (Rad = Grad * PI / 180)
+
+		// Rotation um X
+		if (key == GLFW_KEY_UP)		{ rotationX += rotationStep; }	
+		if (key == GLFW_KEY_DOWN)	{ rotationX -= rotationStep; }
+
+		// Rotation um Y
+		if (key == GLFW_KEY_LEFT)	{ rotationY += rotationStep; }
+		if (key == GLFW_KEY_RIGHT)	{ rotationY -= rotationStep; }
+
+		// Rotation um Z
+		if (key == GLFW_KEY_O)		{ rotationZ += rotationStep; }
+		if (key == GLFW_KEY_L)		{ rotationZ -= rotationStep; }
+
+		// Alle Rotationen zurücksetzen
+		if (key == GLFW_KEY_R)
+		{
+			rotationX = 0.0f;
+			rotationY = 0.0f;
+			rotationZ = 0.0f;
+		}
+
+		printf("Rotation X: %.1f | Y: %.1f | Z: %.1f\n", rotationX * 180.0f / PI, rotationY * 180.0f / PI, rotationZ * 180.0f / PI);
 	}
 }
 
@@ -106,7 +144,7 @@ int main()
 	const char* textureFilePlane = "Textures/Plane.bmp";
 
 	// Vertices aus Objektdatei in Vertices-Array speichern
-	myVertexType* vertices = loadModel(modelFileBear, &numOfVertices);
+	myVertexType* vertices = loadModel(modelFilePlane, &numOfVertices);
 
 	// Überprüfen, ob Laden erfolgreich
 	if (vertices == nullptr || numOfVertices <= 0) {exit(EXIT_FAILURE);}
@@ -223,7 +261,7 @@ int main()
 
 	// Bilddatei laden (in Arbeitspeicher)
 	int width, height;
-	unsigned char* pictureData = loadBMP24(textureFileBear, &width, &height);
+	unsigned char* pictureData = loadBMP24(textureFilePlane, &width, &height);
 
 	if (pictureData == nullptr) { exit(EXIT_FAILURE); }
 
@@ -282,10 +320,10 @@ int main()
 
 		//Rotationsmatrix erstellen
 		mat4x4_identity(m);//Über die Linmath.h wird eine 4x4 Einheitsmatrix erzeugt
-		mat4x4_rotate_Z(m, m, (float)glfwGetTime());//Auf die Matrix m wird eine Rotation um Z aufmultipliziert
-		mat4x4_rotate_Y(m, m, 10 * 2 * PI / 360/*(float)glfwGetTime() / 100*/);//Auf die Matrix m wird eine Rotation um Y aufmultipliziert
-		mat4x4_rotate_Z(m, m, 2 * PI * 10 / 360 * sin((float)glfwGetTime()));
-		mat4x4_rotate_X(m, m, 2 * PI * 10 / 360 * sin((float)glfwGetTime()));
+		mat4x4_rotate_X(m, m, rotationX);	// Rotation um X
+		mat4x4_rotate_Y(m, m, rotationY);	// Rotation um Y
+		mat4x4_rotate_Z(m, m, rotationZ);	// Rotation um Z
+
 		glUniformMatrix4fv(matrix_access, 1, GL_FALSE, (const GLfloat*)m);// Die Matrix wird in das Shader-Programm übertragen
 
 		glUniform1f(ambient, ambfac);// Der ambiente Faktor wird in das Shader-Programm übertragen
