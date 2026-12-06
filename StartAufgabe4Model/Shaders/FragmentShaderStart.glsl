@@ -17,7 +17,6 @@ float random(vec2 uv)
 }
 
 // in
-in vec3 colorForFragmentShader;
 in vec3 normalVectorForFragmentShader;
 in vec3 fragPos;
 in vec2 uvForFragmentShader;
@@ -32,6 +31,16 @@ const vec3 cameraPos = vec3(0.0, 0.0, 1.0);
 
 // out
 out vec4 colorOfMyChoice;
+
+// ---------------------- Einstellungen fuer den Glitzereffekt ----------------------
+const float SPARKLE_GRID_SIZE      = 1000.0; // Anzahl Glitzerzellen pro Textur-Richtung
+const float SPARKLE_CELL_THRESHOLD = 0.99;   // nur Zellen mit Zufallswert darueber koennen glitzern
+                                             // (0.99 => ca. 1% aller Zellen)
+const float SPARKLE_SPEED          = 3.0;    // Geschwindigkeit des Aufblitzens (Radiant pro Sekunde)
+const float SPARKLE_SHARPNESS      = 8.0;    // Je hoeher, desto kuerzer und schaerfer der Blitz
+const float SPARKLE_INTENSITY      = 1.0;    // Maximale Helligkeit eines Blitzes
+// ----------------------------------------------------------------------------------
+
 
 void main()
 {
@@ -59,12 +68,33 @@ void main()
 
     vec3 finalColor = texColor.rgb;
 
-    float timeStep = mod(floor(time * 10.0), 1000.0);
-    float sparkle = random(floor(uvForFragmentShader * 1000.0) 
-    //+ vec2(timeStep, timeStep * 1.37)
-    );
+    // ------------------------- Glitzereffekt -------------------------
 
-    if (sparkle > 0.999) {finalColor += vec3(1.0f); }
+    // 1) Textur in ein Raster aus kleinen Zellen unterteilen. Alle Fragmente innerhalb einer Zelle teilen sich denselben Glitzer-Zustand.
+    vec2 sparkleCell = floor(uvForFragmentShader * SPARKLE_GRID_SIZE);
+
+    // 2) Zufallswert pro Zelle: entscheidet, OB die Zelle ueberhaupt glitzern kann.
+    float cellRandomValue = random(sparkleCell);
+
+    if (cellRandomValue > SPARKLE_CELL_THRESHOLD)
+    {
+        // 3) Zweiter, unabhaengiger Zufallswert pro Zelle (Zelle leicht verschoben abgefragt).
+        //    Er dient als Phasenverschiebung, damit nicht alle Zellen gleichzeitig blinken.
+        float cellPhaseOffset = random(sparkleCell + vec2(17.0, 43.0)) * 6.2831853; // 0 .. 2*PI
+
+        // 4) Sinus-Schwingung ueber die Zeit, pro Zelle zeitlich versetzt: Wert in [-1, 1]
+        float oscillation = sin(time * SPARKLE_SPEED + cellPhaseOffset);
+
+        // 5) Negative Halbwelle abschneiden (Zelle ist dann dunkel / kein Glitzer)
+        //    und mit pow() "zuspitzen": so entstehen kurze, helle Blitze
+        //    statt eines dauerhaften weichen Leuchtens.
+        float sparkleBrightness = pow(max(oscillation, 0.0), SPARKLE_SHARPNESS);
+
+        // 6) Helligkeit des Blitzes auf die Texturfarbe addieren
+        finalColor += vec3(sparkleBrightness * SPARKLE_INTENSITY);
+    }
+    // ---------------------------------------------------------------------------------
+
 
     colorOfMyChoice = vec4(finalColor * lighting, texColor.a);        // Multipliziere RGB-Werte mit Beleuchtung, Ergebnis: vec4(R,G,B,A)
 }
